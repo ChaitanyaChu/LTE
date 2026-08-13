@@ -1,0 +1,70 @@
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What services does Light Touch Errands provide?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Light Touch Errands offers a full range of personal errand services including pharmacy and essentials pickups, meal prep and grocery shopping, local errands, house tasks, and companionship services. All services are provided by Gayleen, our owner, directly."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I book an errand service?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Booking is simple and convenient. Visit our website and click 'Book Now' to fill out a brief form with your service request details. Gayleen will contact you within 24 hours to confirm your booking and discuss any specific requirements."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What areas do you serve?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Light Touch Errands primarily serves the Princeton, Texas area. We are a locally owned business that focuses on our neighbors in the community. For service area questions, please contact us directly."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if I'm not home when you arrive?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We work with your schedule. We can arrange for safe delivery or pickup at a time that works for you. Special instructions can be noted in the booking form or discussed directly with Gayleen."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much do your services cost?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Light Touch Errands pricing is transparent and starts at $30. Rates vary based on the complexity and time required for your errand. For a detailed quote, please book a service or contact us directly."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are you insured and bonded?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, Light Touch Errands is fully insured and committed to protecting your privacy and trust. All transactions are handled with complete confidentiality and professionalism."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I request specific items or stores?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Absolutely! We work with your preferences and can shop at any store you prefer. You can specify exact items, brands, and preferences in your service request or discuss them with Gayleen."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How quickly can you complete an errand?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Errand completion time varies based on the request complexity. Most basic errands can be completed within 2-4 hours of booking. Emergency requests can sometimes be accommodated with advance notice."
+      }
+    }
+  ]
+}

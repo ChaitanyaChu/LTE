@@ -1345,7 +1345,7 @@ class AddressHandler(BaseHTTPRequestHandler):
                     },
                 )
                 logger.info(f"Booking {booking_id} confirmed and emailed for {request.name}")
-                audit_logger.log_booking_created(booking_id, request.email, request.service_type, client_ip)
+                audit_logger.log_booking_created(booking_id, request.email, "standard", client_ip)
             else:
                 # Email failed but booking data is safely saved in database
                 logger.warning(f"Booking {booking_id} saved but email notification failed for {request.name}")
@@ -1356,7 +1356,7 @@ class AddressHandler(BaseHTTPRequestHandler):
                         "message": "Booking submitted. We'll contact you shortly to confirm.",
                     },
                 )
-                audit_logger.log_booking_created(booking_id, request.email, request.service_type, client_ip)
+                audit_logger.log_booking_created(booking_id, request.email, "standard", client_ip)
 
         except ValueError as error:
             logger.warning(f"Booking validation error from {client_ip}: {error}")

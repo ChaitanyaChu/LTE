@@ -12,6 +12,8 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from email.mime.base import MIMEBase
+from email import encoders
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
@@ -327,6 +329,22 @@ Please contact the customer at {customer_email} or {customer_phone} to confirm t
         msg["Subject"] = f"New Booking Request: {customer_name}"
 
         msg.attach(MIMEText(email_body, "plain"))
+
+        # Attach uploaded file if it exists
+        file_path = booking_data.get("file_path")
+        if file_path:
+            try:
+                with open(file_path, "rb") as attachment:
+                    part = MIMEBase("application", "octet-stream")
+                    part.set_payload(attachment.read())
+
+                encoders.encode_base64(part)
+                filename = Path(file_path).name
+                part.add_header("Content-Disposition", f"attachment; filename= {filename}")
+                msg.attach(part)
+                logger.info(f"Attached file to booking email: {filename}")
+            except Exception as e:
+                logger.warning(f"Could not attach file to email: {e}")
 
         # Send email via SMTP
         with smtplib.SMTP(SMTP_SERVER, SMTP_PORT) as server:

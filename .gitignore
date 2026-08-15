@@ -5,6 +5,7 @@
 .env.production
 .env.staging
 .env.development
+deploy.sh
 data/
 data/.admin_password
 logs/

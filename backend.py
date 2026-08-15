@@ -139,6 +139,54 @@ rate_limiter_geocode = RateLimiter(max_requests=50, window_seconds=60)
 rate_limiter_book = RateLimiter(max_requests=20, window_seconds=60)
 
 # ============================================================
+# ADMIN ACCESS CONTROL - IP WHITELISTING
+# ============================================================
+def get_admin_whitelist() -> list[str]:
+    """Get admin IP whitelist from environment variable.
+
+    Format: ADMIN_WHITELIST="192.168.1.100,203.0.113.50,198.51.100.0/24"
+    Returns empty list if not set (falls back to Nginx IP filtering)
+    """
+    whitelist_str = os.getenv("ADMIN_WHITELIST", "").strip()
+    if not whitelist_str:
+        return []
+    return [ip.strip() for ip in whitelist_str.split(",") if ip.strip()]
+
+def is_ip_whitelisted(client_ip: str, whitelist: list[str]) -> bool:
+    """Check if client IP is in whitelist.
+
+    Supports:
+    - Exact IP: 192.168.1.100
+    - CIDR range: 192.168.1.0/24
+    - Any IP: * (for development only)
+    """
+    if not whitelist:
+        return True  # No whitelist configured, allow all
+
+    if "*" in whitelist:  # Wildcard for development
+        return True
+
+    try:
+        from ipaddress import ip_address, ip_network
+
+        client = ip_address(client_ip)
+
+        for allowed in whitelist:
+            if "/" in allowed:  # CIDR range
+                if client in ip_network(allowed, strict=False):
+                    return True
+            else:  # Exact IP
+                if client == ip_address(allowed):
+                    return True
+    except Exception as e:
+        logger.error(f"Error checking IP whitelist: {e}")
+
+    return False
+
+# Load admin whitelist from environment
+ADMIN_WHITELIST = get_admin_whitelist()
+
+# ============================================================
 # Email Configuration (loaded after .env is read)
 # ============================================================
 # These are set after load_env() is called below
@@ -332,6 +380,7 @@ Please contact the customer at {customer_email} or {customer_phone} to confirm t
 
         # Attach uploaded file if it exists
         file_path = booking_data.get("file_path")
+        logger.info(f"Checking for file attachment. File path: {file_path}")
         if file_path:
             try:
                 with open(file_path, "rb") as attachment:
@@ -497,7 +546,14 @@ def call_google_json(
 ) -> dict[str, Any]:
     """
     Send an HTTP request to Google and return parsed JSON.
+
+    SSRF Protection: Only allows Google APIs (maps.googleapis.com, places.googleapis.com)
     """
+
+    # Validate URL to prevent SSRF attacks - only allow Google APIs
+    allowed_domains = ['maps.googleapis.com', 'places.googleapis.com']
+    if not url.startswith('https://') or not any(domain in url for domain in allowed_domains):
+        raise ValueError(f"Invalid URL - only Google APIs are allowed. URL: {url}")
 
     request_headers = {
         "Accept": "application/json",
@@ -883,6 +939,15 @@ class AddressHandler(BaseHTTPRequestHandler):
                     )
                     return
 
+            # Handle /book endpoint with file upload (multipart/form-data)
+            if path == "/book":
+                content_type = self.headers.get("Content-Type", "")
+                logger.info(f"/book request Content-Type: {content_type}")
+                if "multipart/form-data" in content_type:
+                    logger.info("Handling /book with multipart/form-data")
+                    self.handle_booking_with_file(client_ip)
+                    return
+
             data = self.read_json_body()
             logger.info(f"POST {path} from {client_ip}")
 
@@ -899,6 +964,11 @@ class AddressHandler(BaseHTTPRequestHandler):
                 return
 
             if path == "/update-booking-status":
+                # ADMIN ENDPOINT - Check IP whitelist
+                if not is_ip_whitelisted(client_ip, ADMIN_WHITELIST):
+                    logger.warning(f"SECURITY: Unauthorized admin access attempt from {client_ip}")
+                    self.send_json(403, {"error": "Forbidden - Access denied"})
+                    return
                 self.handle_update_booking_status(data, client_ip)
                 return
 
@@ -1303,6 +1373,63 @@ class AddressHandler(BaseHTTPRequestHandler):
             },
         )
 
+    def handle_booking_with_file(self, client_ip: str) -> None:
+        """Handle booking with file upload (multipart/form-data)."""
+        try:
+            import cgi
+            form = cgi.FieldStorage(
+                fp=self.rfile,
+                headers=self.headers,
+                environ={
+                    'REQUEST_METHOD': 'POST',
+                    'CONTENT_TYPE': self.headers['Content-Type'],
+                }
+            )
+
+            # Extract form fields
+            data = {
+                'name': form.getvalue('name', ''),
+                'email': form.getvalue('email', ''),
+                'phone': form.getvalue('phone', ''),
+                'service': form.getvalue('service', ''),
+                'pickup_address': form.getvalue('pickup_address', ''),
+                'dropoff_address': form.getvalue('dropoff_address', ''),
+                'date_time': form.getvalue('date_time', ''),
+                'special_instructions': form.getvalue('special_instructions', ''),
+            }
+
+            # Handle file upload
+            if 'payment_proof' in form:
+                file_field = form['payment_proof']
+                if hasattr(file_field, 'filename') and file_field.filename:
+                    file_content = file_field.file.read()
+
+                    # Validate and save file
+                    success, file_path, message = save_uploaded_file(
+                        file_content,
+                        file_field.filename,
+                        0  # booking_id will be set later
+                    )
+
+                    if success:
+                        data['file_path'] = file_path
+                        logger.info(f"File uploaded successfully: {file_field.filename}")
+                    else:
+                        logger.warning(f"File upload failed: {message}")
+
+            # Now handle the booking with file data
+            self.handle_booking(data, client_ip)
+
+        except Exception as e:
+            logger.error(f"Error handling booking with file from {client_ip}: {e}", exc_info=True)
+            self.send_json(
+                400,
+                {
+                    "success": False,
+                    "error": "Failed to process booking with file upload.",
+                },
+            )
+
     def handle_booking(
         self,
         data: dict[str, Any],
@@ -1337,6 +1464,11 @@ class AddressHandler(BaseHTTPRequestHandler):
 
             # Convert validated request back to dict
             booking_dict = request.dict()
+
+            # Add file_path if it was provided (from file upload)
+            if "file_path" in data:
+                booking_dict["file_path"] = data["file_path"]
+                logger.info(f"Added file_path to booking: {data['file_path']}")
 
             # Save to database with encryption (skip in TEST_MODE)
             try:

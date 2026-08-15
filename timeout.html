@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Service Temporarily Unavailable - Light Touch Errands</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      text-align: center;
+      background: white;
+      border-radius: 12px;
+      padding: 60px 40px;
+      max-width: 600px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .icon {
+      font-size: 80px;
+      margin-bottom: 20px;
+      animation: spin 2s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .status-code {
+      font-size: 100px;
+      font-weight: bold;
+      color: #f5576c;
+      margin-bottom: 20px;
+      line-height: 1;
+    }
+
+    h1 {
+      font-size: 32px;
+      color: #333;
+      margin-bottom: 15px;
+    }
+
+    p {
+      font-size: 16px;
+      color: #666;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .message {
+      background: #fff3cd;
+      border-left: 4px solid #ffc107;
+      padding: 15px;
+      margin: 20px 0;
+      border-radius: 4px;
+      color: #856404;
+      font-size: 14px;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 30px;
+    }
+
+    a, button {
+      display: inline-block;
+      padding: 12px 30px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      border: none;
+      font-size: 16px;
+    }
+
+    .btn-retry {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: white;
+    }
+
+    .btn-retry:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(245, 87, 108, 0.4);
+    }
+
+    .btn-home {
+      background: #f0f0f0;
+      color: #333;
+      border: 2px solid #f5576c;
+    }
+
+    .btn-home:hover {
+      background: #f5576c;
+      color: white;
+    }
+
+    .timer {
+      font-size: 14px;
+      color: #999;
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
+    }
+
+    .details {
+      font-size: 13px;
+      color: #999;
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 40px 20px;
+      }
+
+      .status-code {
+        font-size: 70px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .button-group {
+        flex-direction: column;
+      }
+
+      a, button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon">⏳</div>
+    <div class="status-code">503</div>
+    <h1>Service Temporarily Unavailable</h1>
+    <p>We're currently experiencing high traffic or performing maintenance. Please try again shortly.</p>
+
+    <div class="message">
+      ⚠️ Our booking system will be back online soon. We apologize for the inconvenience.
+    </div>
+
+    <div class="button-group">
+      <button class="btn-retry" onclick="location.reload()">Try Again</button>
+      <a href="/" class="btn-home">Back to Home</a>
+    </div>
+
+    <div class="timer">
+      <p>Auto-refresh in <span id="countdown">10</span> seconds...</p>
+    </div>
+
+    <div class="details">
+      <p>Light Touch Errands | Contact us if the issue persists</p>
+    </div>
+  </div>
+
+  <script>
+    let secondsLeft = 10;
+    const countdownEl = document.getElementById('countdown');
+
+    const interval = setInterval(() => {
+      secondsLeft--;
+      countdownEl.textContent = secondsLeft;
+
+      if (secondsLeft <= 0) {
+        clearInterval(interval);
+        location.reload();
+      }
+    }, 1000);
+  </script>
+</body>
+</html>

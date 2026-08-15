@@ -7,6 +7,7 @@ import os
 import json
 import hashlib
 import secrets
+import html
 from pathlib import Path
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -647,12 +648,16 @@ class AdminHandler(BaseHTTPRequestHandler):
                             status = booking.get("status", "pending")
                             booking_id = booking.get("id")
                             created = booking.get("created_at", "")[:10]
+                            customer_name = html.escape(booking.get('customer_name', 'N/A'))
+                            customer_email = html.escape(booking.get('customer_email', 'N/A'))
+                            customer_phone = html.escape(booking.get('customer_phone', 'N/A'))
+                            service_type = html.escape(booking.get('service_type', 'N/A'))
                             table_rows += f"""
                                 <tr>
-                                    <td>{booking.get('customer_name', 'N/A')}</td>
-                                    <td>{booking.get('customer_email', 'N/A')}</td>
-                                    <td>{booking.get('customer_phone', 'N/A')}</td>
-                                    <td>{booking.get('service_type', 'N/A')}</td>
+                                    <td>{customer_name}</td>
+                                    <td>{customer_email}</td>
+                                    <td>{customer_phone}</td>
+                                    <td>{service_type}</td>
                                     <td>{created}</td>
                                     <td>
                                         <select class="status-dropdown status {status}" data-booking-id="{booking_id}" onchange="updateBookingStatus(this)">

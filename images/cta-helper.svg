@@ -1,0 +1,76 @@
+<svg viewBox="0 0 1920 800" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" width="1920" height="800">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0047AB;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#003D7A;stop-opacity:1" />
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Base gradient background -->
+  <rect width="1920" height="800" fill="url(#bgGrad)"/>
+
+  <!-- Soft light background elements -->
+  <circle cx="1700" cy="200" r="500" fill="#ADD8E6" opacity="0.08"/>
+  <circle cx="200" cy="700" r="450" fill="#87CEEB" opacity="0.06"/>
+
+  <!-- Person silhouette - friendly woman -->
+  <g transform="translate(1500, 250)">
+    <!-- Head -->
+    <circle cx="0" cy="-80" r="45" fill="#E8C9A0" opacity="0.9"/>
+
+    <!-- Hair -->
+    <path d="M -45,-80 Q -50,-120 0,-135 Q 50,-120 45,-80" fill="#8B6F47" opacity="0.85"/>
+    <circle cx="-30" cy="-90" r="12" fill="#8B6F47" opacity="0.8"/>
+    <circle cx="30" cy="-95" r="10" fill="#8B6F47" opacity="0.8"/>
+
+    <!-- Face -->
+    <circle cx="-15" cy="-85" r="5" fill="#333"/>
+    <circle cx="15" cy="-85" r="5" fill="#333"/>
+    <!-- Big smile -->
+    <path d="M -15,-65 Q 0,-55 15,-65" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+    <!-- Body -->
+    <rect x="-35" y="-30" width="70" height="80" rx="8" fill="#ADD8E6" opacity="0.85"/>
+
+    <!-- Arms -->
+    <rect x="-50" y="-15" width="20" height="60" rx="10" fill="#E8C9A0" opacity="0.9"/>
+    <rect x="30" y="-25" width="20" height="90" rx="10" fill="#E8C9A0" opacity="0.9"/>
+
+    <!-- Thumbs up hand -->
+    <g transform="translate(50, 50)">
+      <!-- Hand -->
+      <ellipse cx="0" cy="0" rx="18" ry="22" fill="#E8C9A0" opacity="0.9"/>
+      <!-- Thumb pointing up -->
+      <rect x="-8" y="-35" width="16" height="45" rx="8" fill="#E8C9A0" opacity="0.9"/>
+      <!-- Thumb tip -->
+      <circle cx="0" cy="-38" r="10" fill="#E8C9A0" opacity="0.9"/>
+    </g>
+  </g>
+
+  <!-- Positive energy sparkles/stars around the figure -->
+  <g opacity="0.3" fill="#F5F0E8">
+    <circle cx="1300" cy="150" r="6"/>
+    <circle cx="1650" cy="200" r="7"/>
+    <circle cx="1750" cy="350" r="5"/>
+    <circle cx="1300" cy="450" r="6"/>
+    <circle cx="1600" cy="550" r="7"/>
+  </g>
+
+  <!-- Subtle motion lines suggesting energy/positivity -->
+  <g stroke="#F5F0E8" stroke-width="2" fill="none" opacity="0.15" stroke-linecap="round">
+    <path d="M 1450,200 Q 1400,180 1350,170"/>
+    <path d="M 1500,600 Q 1480,650 1470,700"/>
+    <path d="M 1250,350 Q 1200,340 1150,360"/>
+  </g>
+
+  <!-- Radiant glow effect -->
+  <circle cx="1500" cy="350" r="200" fill="none" stroke="#F5F0E8" stroke-width="1" opacity="0.08"/>
+  <circle cx="1500" cy="350" r="150" fill="none" stroke="#F5F0E8" stroke-width="1" opacity="0.12"/>
+</svg>

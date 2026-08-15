@@ -1,4 +1,32 @@
 // ═════════════════════════════════════════════════════
+// UTILITY FUNCTIONS
+// ═════════════════════════════════════════════════════
+
+// Fetch with timeout - shows fallback page if server doesn't respond
+async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const response = await fetch(url, {
+      ...options,
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    return response;
+  } catch (error) {
+    clearTimeout(timeout);
+    if (error.name === 'AbortError') {
+      // Timeout occurred - show fallback page
+      console.error('Server request timeout');
+      window.location.href = '/timeout.html';
+      throw new Error('Request timeout');
+    }
+    throw error;
+  }
+}
+
+// ═════════════════════════════════════════════════════
 // VALIDATION FUNCTIONS
 // ═════════════════════════════════════════════════════
 
@@ -215,10 +243,9 @@ class Page {
             <div>
               <h4 class="footer-title">Services</h4>
               <ul class="footer-list">
-                <li><a href="#services">Pharmacy Pickups</a></li>
-                <li><a href="#services">Grocery Shopping</a></li>
-                <li><a href="#services">Local Errands</a></li>
-                <li><a href="#services">House Tasks</a></li>
+                <li><a href="#services">Pharmacy Services</a></li>
+                <li><a href="#services">Grocery & Retail Pickups</a></li>
+                <li><a href="#services">Gifts & Special Occasions</a></li>
               </ul>
             </div>
             <div>
@@ -227,6 +254,8 @@ class Page {
                 <li><a href="#" onclick="showPolicyModal('terms')">Terms & Conditions</a></li>
                 <li><a href="#" onclick="showPolicyModal('privacy')">Privacy Policy</a></li>
                 <li><a href="#" onclick="showPolicyModal('weather')">Weather & Safety</a></li>
+                <li><a href="#" onclick="showPolicyModal('cancellation')">Cancellation & Refund</a></li>
+                <li><a href="#" onclick="showPolicyModal('scheduling')">Scheduling & Delivery</a></li>
               </ul>
             </div>
             <div>
@@ -972,16 +1001,8 @@ class BookingPage extends Page {
                     <h4>Send Payment via Zelle</h4>
                     <div class="payment-details">
                       <div class="payment-detail-row">
-                        <span class="payment-label">Zelle R Code:</span>
-                        <span class="payment-value">$LightTouchErrands</span>
-                      </div>
-                      <div class="payment-detail-row">
                         <span class="payment-label">Phone:</span>
-                        <span class="payment-value">(903) 555-0123</span>
-                      </div>
-                      <div class="payment-detail-row">
-                        <span class="payment-label">Email:</span>
-                        <span class="payment-value">gayleen@lighttoucherrands.com</span>
+                        <span class="payment-value">9723027205</span>
                       </div>
                     </div>
                   </div>
@@ -1013,7 +1034,7 @@ class BookingPage extends Page {
                 <div class="form-group checkbox-group">
                   <label class="checkbox-label">
                     <input type="checkbox" name="policiesAccepted" required>
-                    <span>I have read and understand the <a href="#" onclick="showPolicyModal('privacy'); return false;">Privacy Policy</a> and <a href="#" onclick="showPolicyModal('weather'); return false;">Weather & Safety Policy</a> *</span>
+                    <span>I have read and understand the <a href="#" onclick="showPolicyModal('privacy'); return false;">Privacy Policy</a>, <a href="#" onclick="showPolicyModal('weather'); return false;">Weather & Safety Policy</a>, <a href="#" onclick="showPolicyModal('cancellation'); return false;">Cancellation & Refund Policy</a>, and <a href="#" onclick="showPolicyModal('scheduling'); return false;">Scheduling & Delivery Policy</a> *</span>
                   </label>
                 </div>
               </div>
@@ -1339,22 +1360,22 @@ class BookingPage extends Page {
           ? `${booking.date} ${booking.time}`
           : '';
 
+        // Create FormData with file and booking details
+        const uploadFormData = new FormData();
+        uploadFormData.append('name', booking.name || '');
+        uploadFormData.append('email', booking.email || '');
+        uploadFormData.append('phone', booking.phone || '');
+        uploadFormData.append('service', booking.service || '');
+        uploadFormData.append('pickup_address', pickupValue);
+        uploadFormData.append('dropoff_address', deliveryValue);
+        uploadFormData.append('date_time', dateTimeStr);
+        uploadFormData.append('special_instructions', booking.special_instructions || '');
+        uploadFormData.append('payment_proof', paymentProof);
+
         // Send booking to backend
         const response = await fetch('http://localhost:8001/book', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            name: booking.name || '',
-            email: booking.email || '',
-            phone: booking.phone || '',
-            service: booking.service || '',
-            pickup_address: pickupValue,
-            dropoff_address: deliveryValue,
-            date_time: dateTimeStr,
-            special_instructions: booking.special_instructions || '',
-          }),
+          body: uploadFormData,
         });
 
         const result = await response.json();
@@ -1492,6 +1513,57 @@ const policies = {
       <p>When severe weather requires me to suspend service, I may temporarily block that date on the booking calendar. If a date is unavailable, it means service is not being offered that day so that everyone stays safe.</p>
 
       <p><strong>Thank you for your understanding as we put safety first.</strong></p>
+    `
+  },
+  cancellation: {
+    title: 'Cancellation & Refund Policy',
+    content: `
+      <h2>Cancellation & Refund Policy</h2>
+
+      <p>At Light Touch Errands, we understand that plans can change. Our goal is to be fair to our customers while protecting the time reserved for each scheduled errand.</p>
+
+      <h3>Cancellations Before Service Begins</h3>
+      <p>If you need to cancel your scheduled errand, please contact Light Touch Errands as soon as possible.</p>
+      <ul>
+        <li><strong>Cancellation before the scheduled service date:</strong> A full refund will be provided for the service fee.</li>
+        <li><strong>Same-day cancellation before the errand has begun:</strong> A refund may be provided at the discretion of Light Touch Errands, depending on whether time and travel have already been committed to the service.</li>
+        <li><strong>After the errand has begun or travel is underway:</strong> The service fee is non-refundable.</li>
+      </ul>
+
+      <h3>Store or Pickup Issues</h3>
+      <p>Light Touch Errands provides pre-ordered pickup and delivery services only and is not responsible for errors made by the store, pharmacy, retailer, or other third-party business, including incorrect, missing, damaged, or unavailable items.</p>
+      <p>Any refund for merchandise or items purchased from a third-party business must be handled directly between the customer and that business. The Light Touch Errands service fee is separate from the cost of the customer's merchandise.</p>
+
+      <h3>Unable to Complete an Errand</h3>
+      <p>If Light Touch Errands is unable to complete an accepted errand due to circumstances within our control, the customer will receive a full refund of the service fee.</p>
+      <p>If an errand cannot be completed because of circumstances outside our control—such as a store closure, an order not being ready, incorrect pickup information, lack of required authorization, unsafe conditions, or the customer being unavailable—the service fee may be non-refundable.</p>
+
+      <h3>Hazardous Weather</h3>
+      <p>If Light Touch Errands cancels a scheduled service because weather or road conditions are considered unsafe, the customer may choose to reschedule the service or receive a full refund of the service fee.</p>
+
+      <h3>Refund Method</h3>
+      <p>Approved refunds will be returned using an appropriate available payment method. Processing times may vary depending on the financial institution involved.</p>
+
+      <h3>Our Commitment</h3>
+      <p>We want every customer to feel that they have been treated fairly. If an unusual situation occurs, please contact Light Touch Errands so we can review the circumstances and determine the appropriate resolution.</p>
+
+      <p><strong>Light Touch Errands</strong><br>Making your day a little easier one errand at a time.</p>
+    `
+  },
+  scheduling: {
+    title: 'Scheduling Pre-Orders & Delivery Windows',
+    content: `
+      <h2>Scheduling Pre-Orders & Delivery Windows</h2>
+
+      <p>Our delivery time slots represent local delivery windows within Princeton.</p>
+
+      <h3>Pre-Ordered Items</h3>
+      <p>For pre-ordered items (such as groceries, prescriptions, retail purchases, or auto parts), please make sure your order has been confirmed and is ready for pickup by the store before your selected delivery window.</p>
+
+      <h3>Unavailable Time Slots or Delayed Orders</h3>
+      <p>If your preferred delivery window is unavailable or your order is delayed by the store, please choose the next available delivery time slot. This helps us provide prompt, reliable same-day service to all customers.</p>
+
+      <p><strong>Thank you for helping us serve you and our community efficiently.</strong></p>
     `
   }
 };

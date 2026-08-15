@@ -1,0 +1,35 @@
+# Light Touch Errands - robots.txt for SEO crawlers
+
+# Allow all search engine crawlers
+User-agent: *
+Allow: /
+Allow: /index.html
+
+# Disallow admin panel
+Disallow: /admin*
+
+# Disallow internal endpoints
+Disallow: /*.json$
+Disallow: /data/
+Disallow: /logs/
+
+# Allow specific AI crawlers for indexing
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+# Block AI training crawlers (optional - modify based on your policy)
+# Uncomment to block OpenAI, Google Gemini training, etc.
+# User-agent: GPTBot
+# Disallow: /
+#
+# User-agent: Google-Extended
+# Disallow: /
+
+# Crawl delay to avoid server overload
+Crawl-delay: 1
+
+# Specify sitemap location
+Sitemap: https://lighttoucherrands.com/sitemap.xml

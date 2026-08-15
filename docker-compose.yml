@@ -1,42 +1,137 @@
 version: '3.8'
 
+# Production Docker Compose configuration for Light Touch Errands on Hostinger VPS
+
 services:
   app:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: light-touch-errands
+
+    # Only expose to localhost (Nginx handles external traffic)
     ports:
-      - "8000:8000"
-      - "8001:8001"
-      - "8002:8002"
+      - "127.0.0.1:8000:8000"  # Backend only on localhost
+      - "127.0.0.1:8001:8001"  # Nginx reverse proxy (localhost)
+      - "127.0.0.1:8002:8002"  # Admin panel (localhost only)
+
+    # Security: Non-root user
+    user: "1000:1000"
+
+    # Environment variables (loaded from .env file)
     environment:
-      - GMAIL_ADDRESS=${GMAIL_ADDRESS}
-      - GMAIL_PASSWORD=${GMAIL_PASSWORD}
+      # Email Configuration (Hostinger SMTP)
+      - SMTP_ADDRESS=${SMTP_ADDRESS}
+      - SMTP_PASSWORD=${SMTP_PASSWORD}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_HOST=${SMTP_HOST}
+
+      # Google Maps API
       - GOOGLE_MAPS_API_KEY=${GOOGLE_MAPS_API_KEY}
+
+      # Admin Security
       - ADMIN_PASSWORD_HASH=${ADMIN_PASSWORD_HASH}
-      - TEST_MODE=false
+      - ADMIN_WHITELIST=${ADMIN_WHITELIST}
+      - ADMIN_HOST=${ADMIN_HOST:-127.0.0.1}
+      - ADMIN_PORT=${ADMIN_PORT:-8002}
+
+      # Database Security (Row Level Security)
+      - DATABASE_RLS_ENABLED=${DATABASE_RLS_ENABLED:-true}
+
+      # Application Settings
+      - TEST_MODE=${TEST_MODE:-false}
+
+    # Persistent volumes
     volumes:
+      # Data directory (database, uploads, sessions)
       - ./data:/app/data
+      # Logs directory
       - ./logs:/app/logs
+      # Configuration
       - ./config.json:/app/config.json
+
+    # Restart policy
     restart: unless-stopped
+
+
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "3"
+
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/get-config"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
     networks:
       - light-touch-network
 
   nginx:
     image: nginx:alpine
     container_name: light-touch-nginx
+
+    # Expose to external world (Nginx reverse proxy)
     ports:
-      - "80:80"
-      - "443:443"
+      - "0.0.0.0:80:80"      # HTTP
+      - "0.0.0.0:443:443"    # HTTPS
+
+    # Security: Non-root user
+    user: "nginx"
+
+    # Configuration files
     volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./ssl:/etc/nginx/ssl:ro
-    depends_on:
-      - app
+      # Main Nginx configuration
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+      # SSL certificates (when using HTTPS)
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+
+      # Logs
+      - ./logs/nginx:/var/log/nginx
+
+    # Restart policy
     restart: unless-stopped
+
+    # Depends on app being ready
+    depends_on:
+      app:
+        condition: service_healthy
+
+
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "2"
+
+    # Health check
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
     networks:
       - light-touch-network
 
+# Custom bridge network for container communication
 networks:
   light-touch-network:
     driver: bridge
+    driver_opts:
+      # Prevent external access to internal network
+      com.docker.network.bridge.enable_ip_masquerade: "true"
+
+# Named volumes for persistent data (optional - can use bind mounts instead)
+# volumes:
+#   app-data:
+#     driver: local
+#   app-logs:
+#     driver: local
